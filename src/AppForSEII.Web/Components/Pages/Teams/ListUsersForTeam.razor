@@ -1,0 +1,112 @@
+@* 1. Directives *@
+@page "/teams/listusersforteams"
+@using AppForSEII.Web.API
+@using Microsoft.AspNetCore.Authorization
+@inject AppForSEIIAPIClient apiservice
+@* @attribute [Authorize] *@
+
+@* 2. Markup with C# expressions *@
+<PageTitle>Select teammates</PageTitle>
+
+<div class="container">
+    <h3>Select Teammates</h3>
+
+    <div class="row mb-3">
+        <div class="input-group">
+            <select @bind="sportSelected" class="form-control" id="selectSport">
+                <option value="">All</option>
+                <option value="Football">Football</option>
+                <option value="Padel">Padel</option>
+            </select>
+            <input type="number" @bind="minAge" class="form-control" id="minAge" placeholder="Min age" />
+            <input type="number" @bind="maxAge" class="form-control" id="maxAge" placeholder="Max age" />
+            <button class="btn btn-primary" @onclick="SearchUsers" id="SearchUsers">Search</button>
+        </div>
+    </div>
+
+    @if (errorMessage != null)
+    {
+        <div class="alert alert-danger">@errorMessage</div>
+    }
+
+    <div class="row">
+    <div class="col-md-8">
+        @if (users == null)
+        {
+            <p>Loading...</p>
+        }
+        else if (!users.Any())
+        {
+            <div class="alert alert-warning">No users found.</div>
+        }
+        else
+        {
+            <table class="table table-hover" id="TableOfUsers">
+                <tr><th>Name</th><th>Surname</th><th>Age</th><th>Sports</th></tr>
+                @foreach (var u in users)
+                {
+                    <tr>
+                        <td>@u.Name</td>
+                        <td>@u.Surname</td>
+                        <td>@u.Age</td>
+                        <td>
+                            @if (u.Sports != null)
+                            {
+                                @foreach (var s in u.Sports)
+                                {
+                                    <span>@s.SportName (@s.Skill) </span>
+                                }
+                            }
+                        </td>
+                    </tr>
+                }
+            </table>
+        }
+    </div>
+
+    <div class="col-md-4"></div>
+</div>
+
+</div>
+
+@* 3. C# logic *@
+@code {
+    private string? sportSelected;
+    private int? minAge;
+    private int? maxAge;
+    private string? errorMessage;
+    private ICollection<UserForTeamDTO>? users { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await SearchUsers();
+    }
+
+    protected async Task SearchUsers()
+    {
+        errorMessage = null;
+
+        if (minAge != null && maxAge != null && minAge > maxAge)
+        {
+            errorMessage = "Min age must be lower than max age.";
+            return;
+        }
+
+        try
+        {
+            users = await apiservice.GetUsersForTeamAsync(
+                string.IsNullOrEmpty(sportSelected) ? null : sportSelected, minAge, maxAge);
+        }
+        catch (ApiException)
+        {
+            users = new List<UserForTeamDTO>();
+        }
+        catch (HttpRequestException)
+        {
+            users = new List<UserForTeamDTO>();
+            errorMessage = "Cannot reach the server. Try again later.";
+        }
+
+        StateHasChanged();
+    }
+}
