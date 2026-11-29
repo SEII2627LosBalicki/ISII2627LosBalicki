@@ -109,7 +109,7 @@
 
 @* 3. C# logic *@
 @code {
-    private string? sportSelected;
+    private string? sportSelected = "Football";
     private int? minAge;
     private int? maxAge;
     private string? errorMessage;
@@ -161,13 +161,12 @@
 
     private void ConfirmTeam()
     {
-        if (!selectedUsers.Any()) 
-        { 
-            errorMessage = "Select at least one teammate";
+        if (!selectedUsers.Any())
+        {
+            errorMessage = "Select at least one teammate.";
             return;
         }
 
         navigation.NavigateTo("/teams/createteam");
     }
-
 }
