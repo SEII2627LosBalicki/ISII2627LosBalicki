@@ -3,6 +3,8 @@
 @using AppForSEII.Web.API
 @using Microsoft.AspNetCore.Authorization
 @inject AppForSEIIAPIClient apiservice
+@inject TeamStateContainer teamState
+@inject NavigationManager navigation
 @* @attribute [Authorize] *@
 
 @* 2. Markup with C# expressions *@
@@ -42,7 +44,7 @@
         else
         {
             <table class="table table-hover" id="TableOfUsers">
-                <tr><th>Name</th><th>Surname</th><th>Age</th><th>Sports</th></tr>
+                <tr><th>Name</th><th>Surname</th><th>Age</th><th>Sports</th><th></th></tr>
                 @foreach (var u in users)
                 {
                     <tr>
@@ -58,13 +60,49 @@
                                 }
                             }
                         </td>
+                        <td>
+                            <button class="btn btn-primary btn-sm" @onclick="@(() => AddUser(u))" id="userToAdd_@u.Name">Add</button>
+                        </td>
                     </tr>
                 }
             </table>
         }
     </div>
 
-    <div class="col-md-4"></div>
+    <div class="col-md-4">
+        <h5>Selected teammates</h5>
+        @if (!selectedUsers.Any())
+        {
+            <div class="alert alert-info">No teammates selected yet.</div>
+        }
+        else
+        {
+            <ul class="list-group" id="SelectedUsers">
+                @foreach (var item in selectedUsers)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-start">
+                        <div>
+                            <strong>@item.Name @item.Surname</strong> (@item.Age)<br />
+                            @if (item.Sports != null)
+                            {
+                                @foreach (var s in item.Sports)
+                                {
+                                    <small>@s.SportName (@s.Skill) </small>
+                                }
+                            }
+                        </div>
+                        <button class="btn btn-outline-danger btn-sm" @onclick="@(() => RemoveUser(item))" id="userSelected_@item.Name">Remove</button>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+</div>
+
+<div class="row mt-3">
+    <div class="col">
+        <button class="btn btn-primary" @onclick="ConfirmTeam" id="ConfirmTeammates">Confirm</button>
+    </div>
 </div>
 
 </div>
@@ -76,6 +114,7 @@
     private int? maxAge;
     private string? errorMessage;
     private ICollection<UserForTeamDTO>? users { get; set; }
+    private List<UserForTeamDTO> selectedUsers => teamState.SelectedUsers;
 
     protected override async Task OnInitializedAsync()
     {
@@ -109,4 +148,26 @@
 
         StateHasChanged();
     }
+
+    private void AddUser(UserForTeamDTO user)
+    {
+        teamState.AddPlayerToTeam(user);
+    }
+
+    private void RemoveUser(UserForTeamDTO user)
+    {
+        teamState.RemovePlayerFromTeam(user);
+    }
+
+    private void ConfirmTeam()
+    {
+        if (!selectedUsers.Any()) 
+        { 
+            errorMessage = "Select at least one teammate";
+            return;
+        }
+
+        navigation.NavigateTo("/teams/createteam");
+    }
+
 }
