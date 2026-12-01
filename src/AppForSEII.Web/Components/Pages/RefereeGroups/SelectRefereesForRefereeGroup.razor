@@ -42,6 +42,27 @@
     </tbody>
 </table>
 
+<h4>Selected Referees</h4>
+@if (!RefereeGroupState.SelectedReferees.Any())
+{
+    <p class="text-muted" id="noSelectedReferees">Selected referees will appear here.</p>
+}
+else
+{
+    <ul class="list-group" id="SelectedRefereesList">
+        @foreach (var referee in RefereeGroupState.SelectedReferees)
+        {
+            <li class="list-group-item d-flex justify-content-between">
+                @referee.Name @referee.Surname (@referee.Sport)
+                <button class="btn btn-sm btn-outline-danger" id="removeReferee_@referee.Id"
+                        @onclick="() => RefereeGroupState.RemoveReferee(referee)">
+                    Remove
+                </button>
+            </li>
+        }
+    </ul>
+}
+
 
 
 @code {
