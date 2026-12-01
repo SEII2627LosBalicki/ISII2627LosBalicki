@@ -1,4 +1,5 @@
 using AppForSEII.Web.API;
+namespace AppForSEII.Web;
 
 public class TeamStateContainer
 {
