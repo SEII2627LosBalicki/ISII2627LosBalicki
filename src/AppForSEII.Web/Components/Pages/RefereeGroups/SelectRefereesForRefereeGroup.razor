@@ -24,36 +24,50 @@
     </button>
 </div>
 
-<table class="table table-striped table-hover" id="TableOfReferees">
-    <thead>
-        <tr>
-            <th>Name</th>
-            <th>Surname</th>
-            <th>Years refereeing</th>
-            <th>Rating</th>
-            <th>Sport</th>
-            <th>Action</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var referee in referees)
-        {
+@if (errorMessage != null)
+{
+    <div class="alert alert-danger" id="errorMessage">@errorMessage</div>
+}
+else if (!referees.Any())
+{
+    <div class="alert alert-warning" id="noRefereesMessage">
+        There are no referees available for the selected filters.
+    </div>
+}
+else 
+{
+    <table class="table table-striped table-hover" id="TableOfReferees">
+        <thead>
             <tr>
-                <td>@referee.Name</td>
-                <td>@referee.Surname</td>
-                <td>@referee.YearsRefereeing</td>
-                <td>@referee.Rating</td>
-                <td>@referee.Sport</td>
-                <td>
-                    <button class="btn btn-sm btn-success" id="addReferee_@referee.Id"
-                            @onclick="() => RefereeGroupState.AddReferee(referee)">
-                        Add
-                    </button>
-                </td>
+                <th>Name</th>
+                <th>Surname</th>
+                <th>Years refereeing</th>
+                <th>Rating</th>
+                <th>Sport</th>
+                <th>Action</th>
             </tr>
-        }
-    </tbody>
-</table>
+        </thead>
+        <tbody>
+            @foreach (var referee in referees)
+            {
+                <tr>
+                    <td>@referee.Name</td>
+                    <td>@referee.Surname</td>
+                    <td>@referee.YearsRefereeing</td>
+                    <td>@referee.Rating</td>
+                    <td>@referee.Sport</td>
+                    <td>
+                        <button class="btn btn-sm btn-success" id="addReferee_@referee.Id"
+                                @onclick="() => RefereeGroupState.AddReferee(referee)">
+                            Add
+                        </button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
 
 <h4>Selected Referees</h4>
 @if (!RefereeGroupState.SelectedReferees.Any())
