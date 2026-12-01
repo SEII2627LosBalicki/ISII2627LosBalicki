@@ -10,3 +10,11 @@
 @attribute [Authorize]
 
 <h3>Select Referees</h3>
+@code {
+    private ICollection<RefereeForRefereeGroupDTO> referees = new List<RefereeForRefereeGroupDTO>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        referees = await apiservice.GetRefereesForRefereeGroupAsync(null, null);
+    }
+}
