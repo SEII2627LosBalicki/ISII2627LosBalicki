@@ -11,6 +11,19 @@
 
 <h3>Select Referees</h3>
 
+<div class="input-group my-3">
+    <select class="form-select" @bind="sport" id="selectSport">
+        <option value="">All Sports</option>
+        <option value="Football">Football</option>
+        <option value="Padel">Padel</option>
+    </select>
+    <input type="number" class="form-control" placeholder="Minimum years refereeing"
+           @bind="years" id="inputYears" min="1" />
+    <button class="btn btn-outline-primary" type="button" @onclick="SearchReferees" id="buttonSearch">
+        Search
+    </button>
+</div>
+
 <table class="table table-striped table-hover" id="TableOfReferees">
     <thead>
         <tr>
@@ -67,9 +80,28 @@ else
 
 @code {
     private ICollection<RefereeForRefereeGroupDTO> referees = new List<RefereeForRefereeGroupDTO>();
+    private string? sport;
+    private int? years;
+    private string? errorMessage;
 
     protected override async Task OnInitializedAsync()
     {
-        referees = await apiservice.GetRefereesForRefereeGroupAsync(null, null);
+        await SearchReferees();
+    }
+
+    private async Task SearchReferees()
+    {
+        try
+        {
+            errorMessage = null;
+            // If no sport is selected, we send null so the API does not filter by sport
+            var sportFilter = string.IsNullOrWhiteSpace(sport) ? null : sport;
+            referees = await apiservice.GetRefereesForRefereeGroupAsync(sportFilter, years);
+        }
+        catch (Exception)
+        {
+            referees = new List<RefereeForRefereeGroupDTO>();
+            errorMessage = "There was a problem loading the referees. Please try again later.";
+        }
     }
 }
