@@ -1,0 +1,12 @@
+@page "/refereegroups/selectreferees"
+@using AppForSEII.Web.API
+@inject IAppForSEIIAPIClient apiservice
+
+@using AppForSEII.Web
+@inject RefereeGroupStateContainer RefereeGroupState
+@inject NavigationManager Navigation
+
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+
+<h3>Select Referees</h3>
