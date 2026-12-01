@@ -90,7 +90,20 @@ else
     </ul>
 }
 
+<div class="mt-3">
+    <button class="btn btn-primary" id="buttonNext"
+            @onclick="GoToCreate"
+            disabled="@(RefereeGroupState.NumberOfReferees == 0)">
+        Next
+    </button>
 
+    @if (RefereeGroupState.NumberOfReferees == 0)
+    {
+        <small class="text-muted ms-2" id="selectRefereesMessage">
+            You must select at least one referee.
+        </small>
+    }
+</div>
 
 @code {
     private ICollection<RefereeForRefereeGroupDTO> referees = new List<RefereeForRefereeGroupDTO>();
@@ -117,5 +130,10 @@ else
             referees = new List<RefereeForRefereeGroupDTO>();
             errorMessage = "There was a problem loading the referees. Please try again later.";
         }
+    }
+
+    private void GoToCreate()
+    {
+        Navigation.NavigateTo("/refereegroups/createrefereegroup");
     }
 }
