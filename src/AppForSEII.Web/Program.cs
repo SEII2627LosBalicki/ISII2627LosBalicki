@@ -84,6 +84,7 @@ builder.Services.AddScoped<TeamStateContainer>();
 //adding an In-memory state container service
 //https://learn.microsoft.com/en-us/aspnet/core/blazor/state-management/?view=aspnetcore-8.0#in-memory-state-container-service
 builder.Services.AddScoped<GameStateContainer>();
+builder.Services.AddScoped<RefereeGroupStateContainer>();
 
 var app = builder.Build();
 
