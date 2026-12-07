@@ -44,6 +44,31 @@ else
             <td id="RefereeGroupSport">@refereeGroup.Sport</td>
         </tr>
     </table>
+
+    <h4 class="mt-5">Referees</h4>
+    <table class="table" id="AssignedReferees">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Surname</th>
+                <th>Years refereeing</th>
+                <th>Role</th>
+                <th>Role description</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var referee in refereeGroup.RefereeAssignedToDTOs)
+            {
+                <tr>
+                    <td>@referee.Name</td>
+                    <td>@referee.Surname</td>
+                    <td>@referee.YearsRefereeing</td>
+                    <td>@referee.Role</td>
+                    <td>@referee.RoleDescription</td>
+                </tr>
+            }
+        </tbody>
+    </table>
 }
 
 @code {
