@@ -8,6 +8,44 @@
 
 <h3>Referee Group Details</h3>
 
+@if (refereeGroup == null)
+{
+    <p class="text-danger" id="error">@error</p>
+}
+else
+{
+    <table class="table table-borderless table-sm">
+        <tr>
+            <th>Name</th>
+            <td id="RefereeGroupName">@refereeGroup.Name</td>
+        </tr>
+        <tr>
+            <th>Description</th>
+            <td id="RefereeGroupDescription">@refereeGroup.Description</td>
+        </tr>
+        <tr>
+            <th>Rules</th>
+            <td id="RefereeGroupRules">@refereeGroup.Rules</td>
+        </tr>
+        <tr>
+            <th>Game</th>
+            <td id="RefereeGroupGameName">@refereeGroup.GameName</td>
+        </tr>
+        <tr>
+            <th>Date</th>
+            <td id="RefereeGroupDate">@refereeGroup.GameDate.ToString("dd/MM/yyyy HH:mm")</td>
+        </tr>
+        <tr>
+            <th>Place</th>
+            <td id="RefereeGroupPlace">@refereeGroup.GamePlace</td>
+        </tr>
+        <tr>
+            <th>Sport</th>
+            <td id="RefereeGroupSport">@refereeGroup.Sport</td>
+        </tr>
+    </table>
+}
+
 @code {
     [Parameter]
     [SupplyParameterFromQuery]
