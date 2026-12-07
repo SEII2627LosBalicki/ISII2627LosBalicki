@@ -15,4 +15,21 @@
 
     private RefereeGroupDTO? refereeGroup;
     private string error = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            refereeGroup = await apiclient.GetRefereeGroupAsync(RefereeGroupId);
+        }
+        catch (ApiException)
+        {
+            refereeGroup = null;
+        }
+
+        if (refereeGroup == null)
+        {
+            error = $"Error! There is not a referee group with ID={RefereeGroupId}.";
+        }
+    }
 }
