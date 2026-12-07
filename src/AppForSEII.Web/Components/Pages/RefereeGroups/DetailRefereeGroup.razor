@@ -1,0 +1,18 @@
+@page "/refereegroups/detailrefereegroup"
+
+@using AppForSEII.Web.API
+@using Microsoft.AspNetCore.Authorization
+@inject IAppForSEIIAPIClient apiclient
+
+@attribute [Authorize]
+
+<h3>Referee Group Details</h3>
+
+@code {
+    [Parameter]
+    [SupplyParameterFromQuery]
+    public int RefereeGroupId { get; set; }
+
+    private RefereeGroupDTO? refereeGroup;
+    private string error = "";
+}
