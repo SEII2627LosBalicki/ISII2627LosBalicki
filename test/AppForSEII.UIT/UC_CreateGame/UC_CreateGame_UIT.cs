@@ -38,5 +38,39 @@ namespace AppForSEII.UIT.UC_CreateGame
             // Assert
             Assert.True(selectTeamsPO.CheckListOfTeams(expectedTeams));
         }
+
+        [Fact]
+        [Trait("LevelTesting", "Functional Testing")]
+        public void UC_CreateGame_TC2_AF2_FilterByCaptain()
+        {
+            // Arrange
+            var expectedTeams = new List<string[]> {
+                new string[] { "ColoColo", "Carlos Kirk", "Football", "1", "18 - 50" },
+            };
+
+            // Act
+            InitialStepsForSelectTeams();
+            selectTeamsPO.FilterTeams("Carlos", "All Sports");
+
+            // Assert
+            Assert.True(selectTeamsPO.CheckListOfTeams(expectedTeams));
+        }
+
+        [Fact]
+        [Trait("LevelTesting", "Functional Testing")]
+        public void UC_CreateGame_TC3_AF2_FilterBySport()
+        {
+            // Arrange
+            var expectedTeams = new List<string[]> {
+                new string[] { "SanMarino", "Isi Palazón", "Padel", "0", "16 - 85" },
+            };
+
+            // Act
+            InitialStepsForSelectTeams();
+            selectTeamsPO.FilterTeams("", "Padel");
+
+            // Assert
+            Assert.True(selectTeamsPO.CheckListOfTeams(expectedTeams));
+        }
     }
 }

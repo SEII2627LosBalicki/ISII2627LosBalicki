@@ -19,9 +19,11 @@ namespace AppForSEII.UIT.UC_CreateGame
 
         public void FilterTeams(string captain, string sport)
         {
+            
+            // Wait until Blazor has activated the page (otherwise the click is lost)
+            Thread.Sleep(1000);
             WaitForBeingVisible(_inputCaptain);
 
-            // Write the captain's name
             _driver.FindElement(_inputCaptain).Clear();
             _driver.FindElement(_inputCaptain).SendKeys(captain);
 
@@ -36,6 +38,19 @@ namespace AppForSEII.UIT.UC_CreateGame
         // TC1-TC3: check the rows of the table of teams
         public bool CheckListOfTeams(List<string[]> expectedTeams)
         {
+            // Wait until the table has been updated with the expected number of rows
+            try
+            {
+                var wait = new WebDriverWait(_driver, TimeSpan.FromSeconds(10));
+                wait.IgnoreExceptionTypes(typeof(StaleElementReferenceException), typeof(NoSuchElementException));
+                wait.Until(d =>
+                    d.FindElement(_tableOfTeams).FindElement(By.TagName("tbody"))
+                    .FindElements(By.TagName("tr")).Count == expectedTeams.Count);
+            }
+            catch (WebDriverTimeoutException)
+            {
+                // If it never matches, CheckBodyTable will report the difference
+            }
             return CheckBodyTable(expectedTeams, _tableOfTeams);
         }
 
