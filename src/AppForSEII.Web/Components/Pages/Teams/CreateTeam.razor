@@ -1,0 +1,164 @@
+@* 1. Directives *@
+@page "/teams/createteam"
+@using AppForSEII.Web.API
+@using Microsoft.AspNetCore.Authorization
+@using System.Security.Claims
+@inject AuthenticationStateProvider authProvider
+@inject AppForSEIIAPIClient apiservice
+@inject TeamStateContainer teamState
+@inject NavigationManager navigation
+@attribute [Authorize]
+
+<PageTitle>Create team</PageTitle>
+
+<div class="container">
+    <h3>Create Team</h3>
+
+    @if (!selectedUsers.Any())
+    {
+        <div class="alert alert-warning" id="NoTeammates">You have not selected any teammates.</div>
+        <a class="btn btn-primary" href="/teams/listusersforteams" id="BackToTeammates">Select teammates</a>
+    }
+    else
+    {
+        @* Step 4: selected players *@
+        <h5>Selected players</h5>
+        <table class="table table-hover" id="SelectedPlayers">
+            <tr><th>Name</th><th>Surname</th><th>Age</th><th>Sports</th></tr>
+            @foreach (var u in selectedUsers)
+            {
+                <tr>
+                    <td>@u.Name</td>
+                    <td>@u.Surname</td>
+                    <td>@u.Age</td>
+                    <td>
+                        @if (u.Sports != null)
+                        {
+                            @foreach (var s in u.Sports)
+                            {
+                                <span>@s.SportName (@s.Skill) </span>
+                            }
+                        }
+                    </td>
+                </tr>
+            }
+        </table>
+
+        @* Step 5: team data and invitation messages *@
+        <EditForm Model="team" OnValidSubmit="ConfirmCreateTeam">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
+
+            @if (errorMessage != null)
+            {
+                <div class="alert alert-danger" id="ErrorMessage">@errorMessage</div>
+                @if (showBackToTeammates)
+                {
+                    <a class="btn btn-outline-primary mb-3" href="/teams/listusersforteams" id="SelectMoreTeammates">Select more teammates</a>
+                }
+            }
+
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>Team data</h5>
+
+                    <div class="form-floating mb-3">
+                        <InputText @bind-Value="team.Name" class="form-control" id="TeamName" />
+                        <label for="TeamName">Team name</label>
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <InputNumber @bind-Value="team.MaxMembers" class="form-control" id="MaxMembers" />
+                        <label for="MaxMembers">Maximum number of players</label>
+                    </div>
+
+                    <div class="input-group mb-3">
+                        <InputNumber @bind-Value="team.MinAge" class="form-control" id="MinAge" placeholder="Min age" />
+                        <InputNumber @bind-Value="team.MaxAge" class="form-control" id="MaxAge" placeholder="Max age" />
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <InputSelect @bind-Value="team.SportName" class="form-control" id="SelectSport">
+                            <option value="">Select a sport</option>
+                            <option value="Football">Football</option>
+                            <option value="Padel">Padel</option>
+                        </InputSelect>
+                        <label for="SelectSport">Sport</label>
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <InputTextArea @bind-Value="team.Description" class="form-control" id="Description" />
+                        <label for="Description">Description (optional)</label>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <h5>Invitation messages</h5>
+                    @foreach (var p in team.InvitedPlayers)
+                    {
+                        <div class="mb-3">
+                            <label class="form-label">@p.Name @p.Surname</label>
+                            <InputText @bind-Value="p.InvitationMessage" class="form-control" id="@($"Message_{p.Name}")" />
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="row mt-3">
+                <div class="col">
+                    <button type="submit" class="btn btn-primary" id="ConfirmTeam">Confirm</button>
+                    <a class="btn btn-outline-secondary" href="/teams/listusersforteams" id="CancelTeam">Cancel</a>
+                </div>
+            </div>
+        </EditForm>
+    }
+</div>
+
+@code {
+
+    private List<UserForTeamDTO> selectedUsers => teamState.SelectedUsers;
+    private TeamForCreateDTO team => teamState.Team;
+    private string? errorMessage;
+    private bool showBackToTeammates;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await authProvider.GetAuthenticationStateAsync(); // quien está logueado
+        team.CaptainId = authState.User.FindFirst(ClaimTypes.NameIdentifier)?.Value; //guarda id en CaptainId
+    }
+
+    private async Task ConfirmCreateTeam()
+    {
+        errorMessage = null;
+        showBackToTeammates = false;
+
+        foreach (var p in team.InvitedPlayers)
+        {
+            if (string.IsNullOrWhiteSpace(p.InvitationMessage) || p.InvitationMessage.Trim().Length < 3)
+            {
+                errorMessage = $"The invitation message for {p.Name} needs at least 3 characters.";
+                return;
+            }
+        }
+
+        try
+        {
+            var created = await apiservice.CreateTeamAsync(team);
+
+            teamState.ClearTeam(); 
+            navigation.NavigateTo($"/teams/detailteam?TeamId={created.Id}");
+        }
+        catch (ApiException<string> ex)
+        {
+            errorMessage = ex.Result;
+            if (ex.Result.StartsWith("Less members")) {
+                showBackToTeammates = true;   
+            }
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "Cannot reach the server. Try again later.";
+        }
+    }
+
+}
