@@ -72,5 +72,52 @@ namespace AppForSEII.UIT.UC_CreateGame
             // Assert
             Assert.True(selectTeamsPO.CheckListOfTeams(expectedTeams));
         }
+
+        [Fact]
+        [Trait("LevelTesting", "Functional Testing")]
+        public void UC_CreateGame_TC4_AF1_NoTeamsFound()
+        {
+            // Arrange
+            var expectedMessage = "No teams found matching your search criteria.";
+
+            // Act
+            InitialStepsForSelectTeams();
+            selectTeamsPO.FilterTeams("Homer", "All Sports");
+
+            // Assert
+            Assert.Equal(expectedMessage, selectTeamsPO.GetNoTeamsMessage());
+        }
+
+        [Fact]
+        [Trait("LevelTesting", "Functional Testing")]
+        public void UC_CreateGame_TC5_LessThanTwoTeams()
+        {
+            // Arrange
+            var expectedWarning = "You must invite at least 2 teams to create a game.";
+
+            // Act
+            InitialStepsForSelectTeams();
+            selectTeamsPO.FilterTeams("", "All Sports");
+            selectTeamsPO.InviteTeam("ColoColo");
+
+            // Assert
+            Assert.False(selectTeamsPO.IsCreateGameEnabled());
+            Assert.Equal(expectedWarning, selectTeamsPO.GetMinTeamsWarning());
+        }
+
+        [Fact]
+        [Trait("LevelTesting", "Functional Testing")]
+        public void UC_CreateGame_TC6_BasicFlow_InviteTwoTeams()
+        {
+            // Act
+            InitialStepsForSelectTeams();
+            selectTeamsPO.FilterTeams("", "All Sports");
+            selectTeamsPO.InviteTeam("ColoColo");
+            selectTeamsPO.InviteTeam("Wildcats");
+
+            // Assert
+            Assert.Equal(2, selectTeamsPO.GetNumberOfInvitedTeams());
+            Assert.True(selectTeamsPO.IsCreateGameEnabled());
+        }
     }
 }
