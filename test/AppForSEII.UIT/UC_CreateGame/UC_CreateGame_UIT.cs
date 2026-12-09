@@ -1,0 +1,171 @@
+using AppForSEII.UIT.Shared;
+
+namespace AppForSEII.UIT.UC_CreateGame
+{
+    public class UC_CreateGame_UIT : UC_UIT
+    {
+        private SelectTeamsForGame_PO selectTeamsPO;
+        private DetailGame_PO detailGamePO;
+
+        public UC_CreateGame_UIT(ITestOutputHelper output) : base(output)
+        {
+            selectTeamsPO = new SelectTeamsForGame_PO(_driver, _output);
+            detailGamePO = new DetailGame_PO(_driver, _output);
+        }
+
+        // Precondition: the user is logged in and opens the Select Teams page
+        private void InitialStepsForSelectTeams()
+        {
+            Perform_login("tucalvitofavorito@gmail.com", "Password1234%");
+            // wait until the login has finished
+            new WebDriverWait(_driver, TimeSpan.FromSeconds(10))
+                .Until(d => !d.Url.Contains("Account/Login"));
+            _driver.Navigate().GoToUrl(_URI + "games/listteamsforgame");
+        }
+
+        // Precondition: the user is logged in and opens the Detail page of a game
+        private void InitialStepsForDetailGame(int gameId)
+        {
+            Perform_login("tucalvitofavorito@gmail.com", "Password1234%");
+            new WebDriverWait(_driver, TimeSpan.FromSeconds(10))
+                .Until(d => !d.Url.Contains("Account/Login"));
+            _driver.Navigate().GoToUrl(_URI + "games/detailgame?GameID=" + gameId);
+            // Wait until Blazor has activated the page
+            Thread.Sleep(1000);
+        }
+
+        [Fact]
+        [Trait("LevelTesting", "Functional Testing")]
+        public void UC_CreateGame_TC1_BasicFlow_NoFilters()
+        {
+            // Arrange
+            var expectedTeams = new List<string[]> {
+                new string[] { "ColoColo", "Carlos Kirk", "Football", "1", "18 - 50" },
+                new string[] { "SanMarino", "Isi Palazón", "Padel", "0", "16 - 85" },
+                new string[] { "Wildcats", "Troy Bolton", "Football", "0", "18 - 40" },
+            };
+
+            // Act
+            InitialStepsForSelectTeams();
+
+            // Assert
+            Assert.True(selectTeamsPO.CheckListOfTeams(expectedTeams));
+        }
+
+        [Fact]
+        [Trait("LevelTesting", "Functional Testing")]
+        public void UC_CreateGame_TC2_AF2_FilterByCaptain()
+        {
+            // Arrange
+            var expectedTeams = new List<string[]> {
+                new string[] { "ColoColo", "Carlos Kirk", "Football", "1", "18 - 50" },
+            };
+
+            // Act
+            InitialStepsForSelectTeams();
+            selectTeamsPO.FilterTeams("Carlos", "All Sports");
+
+            // Assert
+            Assert.True(selectTeamsPO.CheckListOfTeams(expectedTeams));
+        }
+
+        [Fact]
+        [Trait("LevelTesting", "Functional Testing")]
+        public void UC_CreateGame_TC3_AF2_FilterBySport()
+        {
+            // Arrange
+            var expectedTeams = new List<string[]> {
+                new string[] { "SanMarino", "Isi Palazón", "Padel", "0", "16 - 85" },
+            };
+
+            // Act
+            InitialStepsForSelectTeams();
+            selectTeamsPO.FilterTeams("", "Padel");
+
+            // Assert
+            Assert.True(selectTeamsPO.CheckListOfTeams(expectedTeams));
+        }
+
+        [Fact]
+        [Trait("LevelTesting", "Functional Testing")]
+        public void UC_CreateGame_TC4_AF1_NoTeamsFound()
+        {
+            // Arrange
+            var expectedMessage = "No teams found matching your search criteria.";
+
+            // Act
+            InitialStepsForSelectTeams();
+            selectTeamsPO.FilterTeams("Homer", "All Sports");
+
+            // Assert
+            Assert.Equal(expectedMessage, selectTeamsPO.GetNoTeamsMessage());
+        }
+
+        [Fact]
+        [Trait("LevelTesting", "Functional Testing")]
+        public void UC_CreateGame_TC5_LessThanTwoTeams()
+        {
+            // Arrange
+            var expectedWarning = "You must invite at least 2 teams to create a game.";
+
+            // Act
+            InitialStepsForSelectTeams();
+            selectTeamsPO.FilterTeams("", "All Sports");
+            selectTeamsPO.InviteTeam("ColoColo");
+
+            // Assert
+            Assert.False(selectTeamsPO.IsCreateGameEnabled());
+            Assert.Equal(expectedWarning, selectTeamsPO.GetMinTeamsWarning());
+        }
+
+        [Fact]
+        [Trait("LevelTesting", "Functional Testing")]
+        public void UC_CreateGame_TC6_BasicFlow_InviteTwoTeams()
+        {
+            // Act
+            InitialStepsForSelectTeams();
+            selectTeamsPO.FilterTeams("", "All Sports");
+            selectTeamsPO.InviteTeam("ColoColo");
+            selectTeamsPO.InviteTeam("Wildcats");
+
+            // Assert
+            Assert.Equal(2, selectTeamsPO.GetNumberOfInvitedTeams());
+            Assert.True(selectTeamsPO.IsCreateGameEnabled());
+        }
+
+        [Fact]
+        [Trait("LevelTesting", "Functional Testing")]
+        public void UC_CreateGame_TC7_Detail_BasicFlow()
+        {
+            // Arrange
+            var expectedTeams = new List<string[]> {
+                new string[] { "ColoColo", "Carlos Kirk", "Football" },
+            };
+
+            // Act
+            InitialStepsForDetailGame(1);
+
+            // Assert
+            Assert.Equal("Soccer Match 1", detailGamePO.GetGameName());
+            Assert.Equal("Football", detailGamePO.GetGameSport());
+            Assert.Equal("Estadio Vallecas", detailGamePO.GetGamePlace());
+            Assert.Equal("Partido amistoso inicial", detailGamePO.GetGameDescription());
+            Assert.Equal("1", detailGamePO.GetTotalTeams());
+            Assert.True(detailGamePO.CheckInvitedTeams(expectedTeams));
+        }
+
+        [Fact]
+        [Trait("LevelTesting", "Functional Testing")]
+        public void UC_CreateGame_TC8_Detail_GameDoesNotExist()
+        {
+            // Arrange
+            var expectedError = "Error! There is not a game with ID=999.";
+
+            // Act
+            InitialStepsForDetailGame(999);
+
+            // Assert
+            Assert.Equal(expectedError, detailGamePO.GetErrorMessage());
+        }
+    }
+}
