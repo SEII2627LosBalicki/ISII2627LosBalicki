@@ -40,7 +40,45 @@ else
             }
         </tbody>
     </table>
+
+    @* Step 5: referee group data *@
+    <EditForm Model="refereeGroup" OnValidSubmit="ConfirmCreateRefereeGroup">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <h5>Referee group data</h5>
+
+        <div class="form-floating mb-3">
+            <InputNumber @bind-Value="refereeGroup.GameId" class="form-control" id="GameId" />
+            <label for="GameId">Game Id</label>
+        </div>
+
+        <div class="form-floating mb-3">
+            <InputText @bind-Value="refereeGroup.Name" class="form-control" id="RefereeGroupName" />
+            <label for="RefereeGroupName">Group name</label>
+        </div>
+
+        <div class="form-floating mb-3">
+            <InputTextArea @bind-Value="refereeGroup.Description" class="form-control" id="RefereeGroupDescription" />
+            <label for="RefereeGroupDescription">Description (optional)</label>
+        </div>
+
+        <div class="form-floating mb-3">
+            <InputTextArea @bind-Value="refereeGroup.Rules" class="form-control" id="RefereeGroupRules" />
+            <label for="RefereeGroupRules">Game rules (optional)</label>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="buttonConfirm">Confirm</button>
+        <a class="btn btn-outline-secondary" href="/refereegroups/selectreferees" id="buttonBack">Back</a>
+    </EditForm>
 }
 
 @code {
+    // Shortcut to the DTO stored in the state container
+    private RefereeGroupForCreateDTO refereeGroup => RefereeGroupState.RefereeGroup;
+
+    private async Task ConfirmCreateRefereeGroup()
+    {
+        // we will call the API here in the next step
+    }
 }
