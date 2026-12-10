@@ -12,10 +12,10 @@
             <div class="modal-footer">
                 @if (Type == Category.SaveNot)
                 {
-                    <button type="button" class="btn btn-secondary" id="dialogCancel"
+                    <button type="button" class="btn btn-secondary" id="Button_DialogCancel"
                             @onclick="() => OnClose.InvokeAsync(false)">Cancel</button>
                 }
-                <button type="button" class="btn btn-primary" id="dialogConfirm"
+                    <button type="button" class="btn btn-primary" id="Button_DialogOK"
                         @onclick="() => OnClose.InvokeAsync(true)">OK</button>
             </div>
         </div>
