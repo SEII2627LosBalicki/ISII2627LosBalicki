@@ -1,0 +1,37 @@
+@* Reusable modal dialog. 
+   <Dialog Caption="..." Message="..." OnClose="..." Type="Dialog.Category.SaveNot" /> *@
+<div class="modal d-block" tabindex="-1" id="dialog" style="background-color: rgba(0,0,0,0.5);">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="dialogTitle">@Caption</h5>
+            </div>
+            <div class="modal-body">
+                <p id="dialogMessage">@Message</p>
+            </div>
+            <div class="modal-footer">
+                @if (Type == Category.SaveNot)
+                {
+                    <button type="button" class="btn btn-secondary" id="dialogCancel"
+                            @onclick="() => OnClose.InvokeAsync(false)">Cancel</button>
+                }
+                <button type="button" class="btn btn-primary" id="dialogConfirm"
+                        @onclick="() => OnClose.InvokeAsync(true)">OK</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    // Okay: only the OK button. SaveNot: OK and Cancel buttons
+    public enum Category { Okay, SaveNot }
+
+    [Parameter] public string Caption { get; set; } = "";
+
+    [Parameter] public string Message { get; set; } = "";
+
+    [Parameter] public Category Type { get; set; } = Category.Okay;
+
+    // true = OK pressed, false = Cancel pressed
+    [Parameter] public EventCallback<bool> OnClose { get; set; }
+}
