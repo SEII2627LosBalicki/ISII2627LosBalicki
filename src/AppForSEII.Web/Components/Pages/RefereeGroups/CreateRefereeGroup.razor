@@ -68,6 +68,22 @@ else
             <label for="RefereeGroupRules">Game rules (optional)</label>
         </div>
 
+        <h5>Role of each referee</h5>
+        @foreach (var assigned in refereeGroup.Referees)
+        {
+            <div class="row mb-3">
+                <label class="form-label fw-bold">@GetRefereeName(assigned.RefereeId)</label>
+                <div class="col-md-4">
+                    <InputText @bind-Value="assigned.Role" class="form-control"
+                            id="@($"Role_{assigned.RefereeId}")" placeholder="Role" />
+                </div>
+                <div class="col-md-8">
+                    <InputText @bind-Value="assigned.RoleDescription" class="form-control"
+                            id="@($"RoleDescription_{assigned.RefereeId}")" placeholder="Role description" />
+                </div>
+            </div>
+        }
+
         <button type="submit" class="btn btn-primary" id="buttonConfirm">Confirm</button>
         <a class="btn btn-outline-secondary" href="/refereegroups/selectreferees" id="buttonBack">Back</a>
     </EditForm>
@@ -76,6 +92,13 @@ else
 @code {
     // Shortcut to the DTO stored in the state container
     private RefereeGroupForCreateDTO refereeGroup => RefereeGroupState.RefereeGroup;
+
+    // The list of the DTO only has the Id of each referee, so we look for his name in SelectedReferees
+    private string GetRefereeName(string refereeId)
+    {
+        var referee = RefereeGroupState.SelectedReferees.FirstOrDefault(r => r.Id == refereeId);
+        return referee == null ? "" : referee.Name + " " + referee.Surname;
+    }
 
     private async Task ConfirmCreateRefereeGroup()
     {
