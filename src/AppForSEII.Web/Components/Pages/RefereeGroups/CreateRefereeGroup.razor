@@ -46,6 +46,15 @@ else
         <DataAnnotationsValidator />
         <ValidationSummary />
 
+        @if (errorMessage != null)
+        {
+            <div class="alert alert-danger" id="errorMessage">@errorMessage</div>
+            @if (showBackToSelect)
+            {
+                <a class="btn btn-outline-primary mb-3" href="/refereegroups/selectreferees" id="selectMoreReferees">Select more referees</a>
+            }
+        }
+
         <h5>Referee group data</h5>
 
         <div class="form-floating mb-3">
@@ -100,8 +109,46 @@ else
         return referee == null ? "" : referee.Name + " " + referee.Surname;
     }
 
+
+    private string? errorMessage;
+    private bool showBackToSelect;
+    private RefereeGroupDTO? createdGroup;
     private async Task ConfirmCreateRefereeGroup()
     {
-        // we will call the API here in the next step
+        errorMessage = null;
+        showBackToSelect = false;
+
+        // AF4: the role and its description are mandatory for every referee
+        foreach (var assigned in refereeGroup.Referees)
+        {
+            if (string.IsNullOrWhiteSpace(assigned.Role) || assigned.Role.Length < 3 || assigned.Role.Length > 20)
+            {
+                errorMessage = $"The role of {GetRefereeName(assigned.RefereeId)} must have between 3 and 20 characters.";
+                return;
+            }
+            if (string.IsNullOrWhiteSpace(assigned.RoleDescription) || assigned.RoleDescription.Length < 3 || assigned.RoleDescription.Length > 255)
+            {
+                errorMessage = $"The role description of {GetRefereeName(assigned.RefereeId)} must have between 3 and 255 characters.";
+                return;
+            }
+        }
+
+        try
+        {
+            // Step 6: create the referee group
+            createdGroup = await apiservice.CreateRefereeGroupAsync(refereeGroup);
+            RefereeGroupState.RefereeGroupProcessed();
+        }
+        catch (ApiException<ValidationProblemDetails> ex)
+        {
+            // AF5 and AF6: the API explains what is wrong
+            errorMessage = string.Join(" ", ex.Result.Errors.SelectMany(e => e.Value));
+            // AF5: not enough referees -> the user has to go back and select more
+            showBackToSelect = ex.Result.Errors.ContainsKey("Referees");
+        }
+        catch (Exception)
+        {
+            errorMessage = "There was a problem creating the referee group. Please try again later.";
+        }
     }
 }
