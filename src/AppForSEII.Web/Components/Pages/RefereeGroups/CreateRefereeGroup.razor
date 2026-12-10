@@ -10,11 +10,46 @@
 
 <h3>Create Referee Group</h3>
 
-@if (!RefereeGroupState.SelectedReferees.Any())
+@if (createdGroup != null)
+{
+    @* Step 7: summary of the referee group created *@
+    <div class="alert alert-success" id="successMessage">The referee group has been created successfully.</div>
+
+    <table class="table table-borderless table-sm" id="CreatedGroupData">
+        <tr><th>Game</th><td id="CreatedGameName">@createdGroup.GameName</td></tr>
+        <tr><th>Date</th><td id="CreatedGameDate">@createdGroup.GameDate.ToString("dd/MM/yyyy HH:mm")</td></tr>
+        <tr><th>Place</th><td id="CreatedGamePlace">@createdGroup.GamePlace</td></tr>
+        <tr><th>Sport</th><td id="CreatedSport">@createdGroup.Sport</td></tr>
+        <tr><th>Group name</th><td id="CreatedGroupName">@createdGroup.Name</td></tr>
+        <tr><th>Description</th><td id="CreatedGroupDescription">@createdGroup.Description</td></tr>
+        <tr><th>Rules</th><td id="CreatedGroupRules">@createdGroup.Rules</td></tr>
+    </table>
+
+    <h5 class="mt-4">Referees</h5>
+    <table class="table" id="CreatedReferees">
+        <thead>
+            <tr><th>Name</th><th>Surname</th><th>Years refereeing</th><th>Role</th><th>Role description</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var referee in createdGroup.RefereeAssignedToDTOs)
+            {
+                <tr>
+                    <td>@referee.Name</td>
+                    <td>@referee.Surname</td>
+                    <td>@referee.YearsRefereeing</td>
+                    <td>@referee.Role</td>
+                    <td>@referee.RoleDescription</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else if (!RefereeGroupState.SelectedReferees.Any())
 {
     <div class="alert alert-warning" id="noRefereesSelected">You have not selected any referees.</div>
     <a class="btn btn-primary" href="/refereegroups/selectreferees" id="backToSelectReferees">Select referees</a>
 }
+
 else
 {
     @* Step 4: selected referees *@
