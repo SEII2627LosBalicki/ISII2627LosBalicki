@@ -1,6 +1,46 @@
 @page "/refereegroups/createrefereegroup"
 
+@using AppForSEII.Web.API
 @using Microsoft.AspNetCore.Authorization
+@inject IAppForSEIIAPIClient apiservice
+@inject RefereeGroupStateContainer RefereeGroupState
+@inject NavigationManager Navigation
+
 @attribute [Authorize]
 
 <h3>Create Referee Group</h3>
+
+@if (!RefereeGroupState.SelectedReferees.Any())
+{
+    <div class="alert alert-warning" id="noRefereesSelected">You have not selected any referees.</div>
+    <a class="btn btn-primary" href="/refereegroups/selectreferees" id="backToSelectReferees">Select referees</a>
+}
+else
+{
+    @* Step 4: selected referees *@
+    <h5>Selected referees</h5>
+    <table class="table table-hover" id="SelectedReferees">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Surname</th>
+                <th>Years refereeing</th>
+                <th>Rating</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var referee in RefereeGroupState.SelectedReferees)
+            {
+                <tr>
+                    <td>@referee.Name</td>
+                    <td>@referee.Surname</td>
+                    <td>@referee.YearsRefereeing</td>
+                    <td>@referee.Rating</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+}
