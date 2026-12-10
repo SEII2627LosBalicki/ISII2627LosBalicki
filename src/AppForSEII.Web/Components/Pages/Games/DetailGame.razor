@@ -42,7 +42,7 @@ else
        <h4>Invited Teams</h4>
 
     @* Table 2: Invited Teams *@
-    <table class="table" id="InvitedTeams">
+        <table class="table table-striped table-hover align-middle mt-3" id="InvitedTeams">
         <thead>
             <tr>
                 <th scope="col">Name</th>
@@ -67,9 +67,11 @@ else
             }
         </tbody>
         <tfoot>
-              @*colspan is used to state that 5 columns are collapsed*@
-            <th scope="row" colspan="5" class="text-end">Total Invited Teams</th>
-            <td id="TotalTeams">@game.NumberOfTeams </td>
+            @* colspan="5" makes the label span the first five columns; the total goes in the last one *@
+            <tr class="table-light">
+                <th scope="row" colspan="5" class="text-end pe-3 py-3">Total Invited Teams</th>
+                <td id="TotalTeams" class="fw-bold py-3">@game.NumberOfTeams</td>
+            </tr>
         </tfoot>
 
     </table>
