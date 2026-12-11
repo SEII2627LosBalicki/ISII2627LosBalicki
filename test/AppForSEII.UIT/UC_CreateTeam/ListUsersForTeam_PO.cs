@@ -16,7 +16,7 @@ namespace AppForSEII.UIT.UC_CreateTeam
         {
         }
 
-        // Alternative Flow 2: filter the users by sport and age range (an empty age means "no filter")
+        // ALTERNATIVE FLOW 2: filter the users by sport and age range (an empty age means "no filter")
         public void FilterUsers(string sportSelected, string minAge, string maxAge)
         {
             // Wait until Blazor has activated the page, because we open it with its URL (otherwise the changes are lost)
@@ -36,7 +36,7 @@ namespace AppForSEII.UIT.UC_CreateTeam
             System.Threading.Thread.Sleep(2000);
         }
 
-        // Step 3: press Add in the row of the user with that name
+        // STEP 3: add a user to the team
         public void AddUser(string name)
         {
             WaitForBeingClickable(By.Id($"userToAdd_{name}"));
