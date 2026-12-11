@@ -5,88 +5,69 @@ namespace AppForSEII.UIT.UC_CreateTeam
     public class ListUsersForTeam_PO : PageObject
     {
         // Where each element of the page is (ids of ListUsersForTeam.razor)
-        private By _selectSport = By.Id("selectSport");
-        private By _minAge = By.Id("minAge");
-        private By _maxAge = By.Id("maxAge");
-        private By _buttonSearch = By.Id("SearchUsers");
-        private By _buttonConfirm = By.Id("ConfirmTeammates");
-        // The alerts of this page have no id, so we locate them by their CSS class
-        private By _alertError = By.CssSelector("div.alert-danger");
-        private By _alertNoUsers = By.CssSelector("div.alert-warning");
+        private By _selectSportBy = By.Id("selectSport");
+        private By _minAgeBy = By.Id("minAge");
+        private By _maxAgeBy = By.Id("maxAge");
+        private By _searchUsersBy = By.Id("SearchUsers");
+        private By _confirmTeammatesBy = By.Id("ConfirmTeammates");
 
-        public ListUsersForTeam_PO(IWebDriver driver, ITestOutputHelper output) 
+        public ListUsersForTeam_PO(IWebDriver driver, ITestOutputHelper output)
             : base(driver, output)
         {
-            
         }
 
         // Alternative Flow 2: filter the users by sport and age range (an empty age means "no filter")
-        public void FilterUsers(string sport, string minAge, string maxAge)
+        public void FilterUsers(string sportSelected, string minAge, string maxAge)
         {
-            // Wait until Blazor has activated the page (otherwise the click is lost)
-            Thread.Sleep(1000);
-            WaitForBeingVisible(_selectSport);
+            // Wait until Blazor has activated the page, because we open it with its URL (otherwise the changes are lost)
+            System.Threading.Thread.Sleep(1000);
+            WaitForBeingVisible(_selectSportBy);
 
-            new SelectElement(_driver.FindElement(_selectSport)).SelectByText(sport);
-            TypeInNumber(_minAge, minAge);
-            TypeInNumber(_maxAge, maxAge);
+            //create select element object
+            SelectElement selectElement = new SelectElement(_driver.FindElement(_selectSportBy));
+            selectElement.SelectByText(sportSelected);
 
-            _driver.FindElement(_buttonSearch).Click();
-            // Wait until the table is reloaded, because the API service has to be called
-            Thread.Sleep(1500);
-        }
+            if (minAge != "") _driver.FindElement(_minAgeBy).SendKeys(minAge);
+            if (maxAge != "") _driver.FindElement(_maxAgeBy).SendKeys(maxAge);
 
-        private void TypeInNumber(By locator, string value)
-        {
-            var input = _driver.FindElement(locator);
-            input.Clear();
-            if (value != "")
-            {
-                input.SendKeys(value);
-            }
-            // Tab leaves the field, so Blazor stores the value
-            input.SendKeys(Keys.Tab);
-        }
-
-        // Names of the users shown in the table (first column)
-        public List<string> GetUserNames()
-        {
-            return _driver.FindElements(By.CssSelector("#TableOfUsers tr td:first-child"))
-                .Select(td => td.Text).ToList();
+            WaitForBeingClickable(_searchUsersBy);
+            _driver.FindElement(_searchUsersBy).Click();
+            // we wait for 2 seconds till the table is reloaded as we have to wait for the API service to be called
+            System.Threading.Thread.Sleep(2000);
         }
 
         // Step 3: press Add in the row of the user with that name
         public void AddUser(string name)
         {
-            By addButton = By.XPath($"//table[@id='TableOfUsers']//tr[td[1][normalize-space()='{name}']]//button");
-            WaitForBeingClickable(addButton);
-            _driver.FindElement(addButton).Click();
-        }
-
-        // "Name Surname" of the users in the list of selected teammates
-        public List<string> GetSelectedUsers()
-        {
-            Thread.Sleep(500);
-            return _driver.FindElements(By.CssSelector("#SelectedUsers li strong"))
-                .Select(s => s.Text).ToList();
+            WaitForBeingClickable(By.Id($"userToAdd_{name}"));
+            _driver.FindElement(By.Id($"userToAdd_{name}")).Click();
         }
 
         public void PressConfirm()
         {
-            WaitForBeingClickable(_buttonConfirm);
-            _driver.FindElement(_buttonConfirm).Click();
+            WaitForBeingClickable(_confirmTeammatesBy);
+            _driver.FindElement(_confirmTeammatesBy).Click();
         }
 
-        public string GetNoUsersMessage()
+        // True if the table of users shows the user with that name
+        public bool CheckUserIsShown(string name)
         {
-            WaitForBeingVisible(_alertNoUsers);
-            return _driver.FindElement(_alertNoUsers).Text;
+            return _driver.FindElements(By.Id($"userToAdd_{name}")).Count > 0;
         }
 
-        public string GetErrorMessage()
+        // The alerts of this page have no id, so we look for the text in the page
+        public bool CheckMessageIsShown(string expectedMessage)
         {
-            WaitForBeingVisible(_alertError);
-            return _driver.FindElement(_alertError).Text;
+            try
+            {
+                new WebDriverWait(_driver, TimeSpan.FromSeconds(10))
+                    .Until(d => d.PageSource.Contains(expectedMessage));
+                return true;
+            }
+            catch (WebDriverTimeoutException)
+            {
+                return false;
+            }
         }
     }
 }
