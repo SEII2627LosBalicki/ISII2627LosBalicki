@@ -213,5 +213,21 @@ namespace AppForSEII.UIT.UC_CreateGame
             // Assert
             Assert.Equal(expectedError, createGamePO.GetErrorMessage());
         }
+
+        [Fact]
+        [Trait("LevelTesting", "Functional Testing")]
+        public void UC_CreateGame_TC11_Create_UserIsNotCaptain()
+        {
+            // Arrange
+            var gameName = "Game" + DateTime.Now.ToString("HHmmss");
+            var expectedError = "Error! User is not the captain of any invited team.";
+
+            // Act: Isi Palazón is not the captain of ColoColo nor Wildcats
+            InitialStepsForCreateGame(gameName, "tucalvitofavorito@gmail.com");
+            createGamePO.ConfirmCreateGame();
+
+            // Assert
+            Assert.Equal(expectedError, createGamePO.GetErrorMessage());
+        }
     }
 }
