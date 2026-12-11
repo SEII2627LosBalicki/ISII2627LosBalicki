@@ -42,7 +42,7 @@ namespace AppForSEII.UIT.UC_CreateTeam
             _driver.FindElement(locator).SendKeys(value);
         }
 
-        // STEP 5: the invitation message of one invited player
+        // STEP 5: set the invitation message of one invited player
         public void SetInvitationMessage(string playerName, string message)
         {
             _driver.FindElement(By.Id("Message_" + playerName)).SendKeys(message);
