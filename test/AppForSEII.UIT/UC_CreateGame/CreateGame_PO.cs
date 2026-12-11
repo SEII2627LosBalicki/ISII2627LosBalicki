@@ -39,10 +39,14 @@ namespace AppForSEII.UIT.UC_CreateGame
         // TC9, TC10: press Confirm and then OK in the dialog
         public void ConfirmCreateGame()
         {
-            _driver.FindElement(_buttonConfirm).Click();
+            var button = _driver.FindElement(_buttonConfirm);
+            // Scroll until the button is in the middle of the screen, so nothing covers it
+            ((IJavaScriptExecutor)_driver).ExecuteScript("arguments[0].scrollIntoView({block: 'center'});", button);
+            Thread.Sleep(500);
+            button.Click();
             PressOkModalDialog();
         }
-
+        
         // TC10: read the error message
         public string GetErrorMessage()
         {
