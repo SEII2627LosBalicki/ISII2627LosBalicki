@@ -6,17 +6,19 @@ namespace AppForSEII.UIT.UC_CreateGame
     {
         private SelectTeamsForGame_PO selectTeamsPO;
         private DetailGame_PO detailGamePO;
+        private CreateGame_PO createGamePO;
 
         public UC_CreateGame_UIT(ITestOutputHelper output) : base(output)
         {
             selectTeamsPO = new SelectTeamsForGame_PO(_driver, _output);
             detailGamePO = new DetailGame_PO(_driver, _output);
+            createGamePO = new CreateGame_PO(_driver, _output);
         }
 
         // Precondition: the user is logged in and opens the Select Teams page
-        private void InitialStepsForSelectTeams()
+        private void InitialStepsForSelectTeams(string email = "tucalvitofavorito@gmail.com")
         {
-            Perform_login("tucalvitofavorito@gmail.com", "Password1234%");
+            Perform_login(email, "Password1234%");
             // wait until the login has finished
             new WebDriverWait(_driver, TimeSpan.FromSeconds(10))
                 .Until(d => !d.Url.Contains("Account/Login"));
@@ -166,6 +168,66 @@ namespace AppForSEII.UIT.UC_CreateGame
 
             // Assert
             Assert.Equal(expectedError, detailGamePO.GetErrorMessage());
+        }
+
+        // Steps shared by TC9 and TC10: invite 2 teams, go to the Create page and fill in the form
+        private void InitialStepsForCreateGame(string gameName, string email = "troybolton@gmail.com")
+        {
+            InitialStepsForSelectTeams(email);
+            selectTeamsPO.FilterTeams("", "All Sports");
+            selectTeamsPO.InviteTeam("ColoColo");
+            selectTeamsPO.InviteTeam("Wildcats");
+            selectTeamsPO.PressCreateGame();
+
+            createGamePO.FillInGameData(gameName, "Estadio Central", "Friendly game");
+            createGamePO.FillInMessage("ColoColo", "Welcome to our friendly game");
+            createGamePO.FillInMessage("Wildcats", "Welcome to our friendly game");
+        }
+
+        [Fact]
+        [Trait("LevelTesting", "Functional Testing")]
+        public void UC_CreateGame_TC9_Create_BasicFlow()
+        {
+            // Arrange: a new name each time, because the name of a game must be unique
+            var gameName = "Game" + DateTime.Now.ToString("HHmmss");
+
+            // Act
+            InitialStepsForCreateGame(gameName);
+            createGamePO.ConfirmCreateGame();
+
+            // Assert: we are in the Detail page of the new game
+            Assert.Equal(gameName, detailGamePO.GetGameName());
+        }
+
+        [Fact]
+        [Trait("LevelTesting", "Functional Testing")]
+        public void UC_CreateGame_TC10_Create_NameAlreadyExists()
+        {
+            // Arrange
+            var expectedError = "Error! Game with this name already exists.";
+
+            // Act
+            InitialStepsForCreateGame("Soccer Match 1");
+            createGamePO.ConfirmCreateGame();
+
+            // Assert
+            Assert.Equal(expectedError, createGamePO.GetErrorMessage());
+        }
+
+        [Fact]
+        [Trait("LevelTesting", "Functional Testing")]
+        public void UC_CreateGame_TC11_Create_UserIsNotCaptain()
+        {
+            // Arrange
+            var gameName = "Game" + DateTime.Now.ToString("HHmmss");
+            var expectedError = "Error! User is not the captain of any invited team.";
+
+            // Act: Isi Palazón is not the captain of ColoColo nor Wildcats
+            InitialStepsForCreateGame(gameName, "tucalvitofavorito@gmail.com");
+            createGamePO.ConfirmCreateGame();
+
+            // Assert
+            Assert.Equal(expectedError, createGamePO.GetErrorMessage());
         }
     }
 }
