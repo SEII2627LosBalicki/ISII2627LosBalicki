@@ -1,8 +1,165 @@
 @page "/games/creategame"
+@using AppForSEII.Web
+@using AppForSEII.Web.API
+@using AppForSEII.Web.Components.Shared
 @using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@inject IAppForSEIIAPIClient apiservice
+@inject GameStateContainer GameState
+@inject NavigationManager Navigation
+@inject ILogger<CreateGame> logger
 @attribute [Authorize]
 
 <div class="container mt-3">
     <h3>Create Game</h3>
-    <p class="text-muted">Create Game Form.</p>
+
+    <EditForm Model="GameState.Game" OnValidSubmit="OpenDialog">
+        <DataAnnotationsValidator />
+        <ValidationSummary class="row alert alert-danger" id="ValidationError" />
+        @if (!string.IsNullOrEmpty(message))
+        {
+            <div class="row alert alert-danger" role="alert" id="MessageError">
+                @message
+            </div>
+        }
+
+        @* Step 5: mandatory data of the game -> Name, Date and time, Place. (Description is optional) *@
+        <div class="mb-3">
+            <label class="form-label" for="gameName">Name</label>
+            <InputText class="form-control" id="gameName" @bind-Value="GameState.Game.Name" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="gameDate">Date and time</label>
+            <InputDate class="form-control" id="gameDate" Type="InputDateType.DateTimeLocal" @bind-Value="GameState.Game.Date" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="gamePlace">Place</label>
+            <InputText class="form-control" id="gamePlace" @bind-Value="GameState.Game.Place" />
+        </div>
+        @* Optional data *@
+        <div class="mb-3">
+            <label class="form-label" for="gameDescription">Description (optional)</label>
+            <InputTextArea class="form-control" id="gameDescription" @bind-Value="GameState.Game.Description" />
+        </div>
+
+        @* Step 4 + 5: selected teams and the invitation message for each one *@
+        <h4>Invited teams</h4>
+        <table class="table" id="InvitedTeams">
+            <thead>
+                <tr>
+                    <th>Name</th><th>Captain</th><th>Members</th><th>Ages</th><th>Sport</th><th>Message</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var team in GameState.Game.GameInvitations)
+                {
+                    <tr>
+                        <td>@team.Name</td>
+                        <td>@team.CaptainName @team.CaptainSurname</td>
+                        <td>@team.NumberOfMembers</td>
+                        <td>@team.MinAge - @team.MaxAge</td>
+                        <td>@team.Sport</td>
+                        <td>
+                            <InputText class="form-control" id="@($"message_{team.Name}")" @bind-Value="team.Message" />
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        @* Step 6 *@
+        <button type="submit" class="btn btn-primary" id="buttonConfirm">Confirm</button>
+        <button type="button" class="btn btn-secondary" id="buttonBack" @onclick="GoBack">Back to teams</button>
+    </EditForm>
+
+    @* Modal popup to check whether the user wants to proceed (slide 33 Blazor guide) *@
+    @if (DialogIsOpen)
+    {
+        <Dialog Caption="Create game"
+                Message="Do you want to proceed to create the game?"
+                OnClose="@OnDialogClose"
+                Type="Dialog.Category.SaveNot">
+        </Dialog>
+    }
 </div>
+
+@code {
+    // To know who the logged-in user is (pre-condition of the use case)
+    [CascadingParameter]
+    private Task<AuthenticationState>? authenticationState { get; set; }
+
+    private bool DialogIsOpen;
+    private string message = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        // If there are no invited teams, there is nothing to create: go back to step 2
+        if (GameState.NumberOfTeams == 0)
+        {
+            Navigation.NavigateTo("/games/listteamsforgame");
+            return;
+        }
+
+        // The user logged in becomes the responsible of the game (post-condition)
+        if (authenticationState is not null)
+        {
+            var authState = await authenticationState;
+            var user = authState.User;
+            if (user.Identity is not null && user.Identity.IsAuthenticated)
+            {
+                GameState.Game.ResponsibleUserName = user.Identity.Name ?? "";
+            }
+        }
+
+        // We assume that all the invited teams play the same sport, so we take the sport of the first team
+        GameState.Game.SportName = GameState.Game.GameInvitations.First().Sport;
+
+        // The date must be later than today (we select tomorrow by default)
+        if (GameState.Game.Date <= DateTimeOffset.Now)
+        {
+            GameState.Game.Date = DateTimeOffset.Now.AddDays(1);
+        }
+    }
+
+    // Step 6: the form is valid and the user clicked "Confirm": we ask for confirmation in a dialog
+    private void OpenDialog()
+    {
+        message = "";
+        DialogIsOpen = true;
+    }
+
+    private void GoBack()
+    {
+        Navigation.NavigateTo("/games/listteamsforgame");
+    }
+
+    private async Task OnDialogClose(bool isOk)
+    {
+        DialogIsOpen = false;
+        if (isOk)
+        {
+            try
+            {
+                GameForDetailDTO created = await apiservice.CreateGameAsync(GameState.Game);
+
+                // The process has finished, so reset the state and show the game (step 7)
+                GameState.GameProcessed();
+                Navigation.NavigateTo($"/games/detailgame?GameID={created.Id}");
+            }
+            catch (ApiException<ValidationProblemDetails> apiexceptionvalidation)
+            {
+                // 400 or 409: we inform the user of every error returned by the API
+                message = "Error while processing your request, please try again later!";
+                if (apiexceptionvalidation.Result?.Errors?.Values != null)
+                {
+                    message = string.Join(" (*) ", apiexceptionvalidation.Result.Errors.Values.SelectMany(e => e));
+                }
+            }
+            catch (ApiException apiexception)
+            {
+                message = "Error while processing your request, please try again later!";
+                logger.LogError($"Error while calling CreateGameAsync. Error code: {apiexception.StatusCode} Message: {apiexception.Message}");
+            }
+        }
+    }
+}

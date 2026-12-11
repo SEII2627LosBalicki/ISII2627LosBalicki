@@ -1,6 +1,189 @@
 @page "/refereegroups/createrefereegroup"
 
+@using AppForSEII.Web.API
 @using Microsoft.AspNetCore.Authorization
+@inject IAppForSEIIAPIClient apiservice
+@inject RefereeGroupStateContainer RefereeGroupState
+@inject NavigationManager Navigation
+
 @attribute [Authorize]
 
 <h3>Create Referee Group</h3>
+
+@if (createdGroup != null)
+{
+    @* Step 7: summary of the referee group created *@
+    <div class="alert alert-success" id="successMessage">The referee group has been created successfully.</div>
+
+    <table class="table table-borderless table-sm" id="CreatedGroupData">
+        <tr><th>Game</th><td id="CreatedGameName">@createdGroup.GameName</td></tr>
+        <tr><th>Date</th><td id="CreatedGameDate">@createdGroup.GameDate.ToString("dd/MM/yyyy HH:mm")</td></tr>
+        <tr><th>Place</th><td id="CreatedGamePlace">@createdGroup.GamePlace</td></tr>
+        <tr><th>Sport</th><td id="CreatedSport">@createdGroup.Sport</td></tr>
+        <tr><th>Group name</th><td id="CreatedGroupName">@createdGroup.Name</td></tr>
+        <tr><th>Description</th><td id="CreatedGroupDescription">@createdGroup.Description</td></tr>
+        <tr><th>Rules</th><td id="CreatedGroupRules">@createdGroup.Rules</td></tr>
+    </table>
+
+    <h5 class="mt-4">Referees</h5>
+    <table class="table" id="CreatedReferees">
+        <thead>
+            <tr><th>Name</th><th>Surname</th><th>Years refereeing</th><th>Role</th><th>Role description</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var referee in createdGroup.RefereeAssignedToDTOs)
+            {
+                <tr>
+                    <td>@referee.Name</td>
+                    <td>@referee.Surname</td>
+                    <td>@referee.YearsRefereeing</td>
+                    <td>@referee.Role</td>
+                    <td>@referee.RoleDescription</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else if (!RefereeGroupState.SelectedReferees.Any())
+{
+    <div class="alert alert-warning" id="noRefereesSelected">You have not selected any referees.</div>
+    <a class="btn btn-primary" href="/refereegroups/selectreferees" id="backToSelectReferees">Select referees</a>
+}
+
+else
+{
+    @* Step 4: selected referees *@
+    <h5>Selected referees</h5>
+    <table class="table table-hover" id="SelectedReferees">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Surname</th>
+                <th>Years refereeing</th>
+                <th>Rating</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var referee in RefereeGroupState.SelectedReferees)
+            {
+                <tr>
+                    <td>@referee.Name</td>
+                    <td>@referee.Surname</td>
+                    <td>@referee.YearsRefereeing</td>
+                    <td>@referee.Rating</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    @* Step 5: referee group data *@
+    <EditForm Model="refereeGroup" OnValidSubmit="ConfirmCreateRefereeGroup">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        @if (errorMessage != null)
+        {
+            <div class="alert alert-danger" id="errorMessage">@errorMessage</div>
+            @if (showBackToSelect)
+            {
+                <a class="btn btn-outline-primary mb-3" href="/refereegroups/selectreferees" id="selectMoreReferees">Select more referees</a>
+            }
+        }
+
+        <h5>Referee group data</h5>
+
+        <div class="form-floating mb-3">
+            <InputNumber @bind-Value="refereeGroup.GameId" class="form-control" id="GameId" />
+            <label for="GameId">Game Id</label>
+        </div>
+
+        <div class="form-floating mb-3">
+            <InputText @bind-Value="refereeGroup.Name" class="form-control" id="RefereeGroupName" />
+            <label for="RefereeGroupName">Group name</label>
+        </div>
+
+        <div class="form-floating mb-3">
+            <InputTextArea @bind-Value="refereeGroup.Description" class="form-control" id="RefereeGroupDescription" />
+            <label for="RefereeGroupDescription">Description (optional)</label>
+        </div>
+
+        <div class="form-floating mb-3">
+            <InputTextArea @bind-Value="refereeGroup.Rules" class="form-control" id="RefereeGroupRules" />
+            <label for="RefereeGroupRules">Game rules (optional)</label>
+        </div>
+
+        <h5>Role of each referee</h5>
+        @foreach (var assigned in refereeGroup.Referees)
+        {
+            <div class="row mb-3">
+                <label class="form-label fw-bold">@GetRefereeName(assigned.RefereeId)</label>
+                <div class="col-md-4">
+                    <InputText @bind-Value="assigned.Role" class="form-control"
+                            id="@($"Role_{assigned.RefereeId}")" placeholder="Role" />
+                </div>
+                <div class="col-md-8">
+                    <InputText @bind-Value="assigned.RoleDescription" class="form-control"
+                            id="@($"RoleDescription_{assigned.RefereeId}")" placeholder="Role description" />
+                </div>
+            </div>
+        }
+
+        <button type="submit" class="btn btn-primary" id="buttonConfirm">Confirm</button>
+        <a class="btn btn-outline-secondary" href="/refereegroups/selectreferees" id="buttonBack">Back</a>
+    </EditForm>
+}
+
+@code {
+    // Shortcut to the DTO stored in the state container
+    private RefereeGroupForCreateDTO refereeGroup => RefereeGroupState.RefereeGroup;
+
+    // The list of the DTO only has the Id of each referee, so we look for his name in SelectedReferees
+    private string GetRefereeName(string refereeId)
+    {
+        var referee = RefereeGroupState.SelectedReferees.FirstOrDefault(r => r.Id == refereeId);
+        return referee == null ? "" : referee.Name + " " + referee.Surname;
+    }
+
+
+    private string? errorMessage;
+    private bool showBackToSelect;
+    private RefereeGroupDTO? createdGroup;
+    private async Task ConfirmCreateRefereeGroup()
+    {
+        errorMessage = null;
+        showBackToSelect = false;
+
+        // AF4: the role and its description are mandatory for every referee
+        foreach (var assigned in refereeGroup.Referees)
+        {
+            if (string.IsNullOrWhiteSpace(assigned.Role) || assigned.Role.Length < 3 || assigned.Role.Length > 20)
+            {
+                errorMessage = $"The role of {GetRefereeName(assigned.RefereeId)} must have between 3 and 20 characters.";
+                return;
+            }
+            if (string.IsNullOrWhiteSpace(assigned.RoleDescription) || assigned.RoleDescription.Length < 3 || assigned.RoleDescription.Length > 255)
+            {
+                errorMessage = $"The role description of {GetRefereeName(assigned.RefereeId)} must have between 3 and 255 characters.";
+                return;
+            }
+        }
+
+        try
+        {
+            // Step 6: create the referee group
+            createdGroup = await apiservice.CreateRefereeGroupAsync(refereeGroup);
+            RefereeGroupState.RefereeGroupProcessed();
+        }
+        catch (ApiException<ValidationProblemDetails> ex)
+        {
+            // AF5 and AF6: the API explains what is wrong
+            errorMessage = string.Join(" ", ex.Result.Errors.SelectMany(e => e.Value));
+            // AF5: not enough referees -> the user has to go back and select more
+            showBackToSelect = ex.Result.Errors.ContainsKey("Referees");
+        }
+        catch (Exception)
+        {
+            errorMessage = "There was a problem creating the referee group. Please try again later.";
+        }
+    }
+}
