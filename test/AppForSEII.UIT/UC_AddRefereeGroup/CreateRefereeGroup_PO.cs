@@ -44,6 +44,7 @@ namespace AppForSEII.UIT.UC_AddRefereeGroup
             _driver.FindElement(roleDescriptionInput).SendKeys(roleDescription);                        
         }
 
+
         public void PressConfirm()
         {
             WaitForBeingClickable(_buttonConfirm);
@@ -79,4 +80,6 @@ namespace AppForSEII.UIT.UC_AddRefereeGroup
             _driver.FindElement(_selectMoreReferees).Click();            
         }
     }
+
+
 }
