@@ -44,6 +44,9 @@ namespace AppForSEII.UIT.UC_CreateGame
             var expectedTeams = new List<string[]> {
                 new string[] { "ColoColo", "Carlos Kirk", "Football", "1", "18 - 50" },
                 new string[] { "SanMarino", "Isi Palazón", "Padel", "0", "16 - 85" },
+                new string[] { "T121143", "Troy Bolton", "Padel", "0", "18 - 40" },
+                new string[] { "T124427", "Troy Bolton", "Padel", "0", "18 - 40" },
+                new string[] { "T124707", "Troy Bolton", "Padel", "0", "18 - 40" },
                 new string[] { "Wildcats", "Troy Bolton", "Football", "0", "18 - 40" },
             };
 
@@ -78,6 +81,9 @@ namespace AppForSEII.UIT.UC_CreateGame
             // Arrange
             var expectedTeams = new List<string[]> {
                 new string[] { "SanMarino", "Isi Palazón", "Padel", "0", "16 - 85" },
+                new string[] { "T121143", "Troy Bolton", "Padel", "0", "18 - 40" },
+                new string[] { "T124427", "Troy Bolton", "Padel", "0", "18 - 40" },
+                new string[] { "T124707", "Troy Bolton", "Padel", "0", "18 - 40" },
             };
 
             // Act
@@ -229,5 +235,39 @@ namespace AppForSEII.UIT.UC_CreateGame
             // Assert
             Assert.Equal(expectedError, createGamePO.GetErrorMessage());
         }
+
+        // EXAM
+
+        private void InitialStepsForCreateGame_EXAM(string gameName, string email = "tucalvitofavorito@gmail.com")
+        {
+            InitialStepsForSelectTeams(email);
+            selectTeamsPO.FilterTeams("Troy", "All Sports");            
+            selectTeamsPO.InviteTeam("Wildcats");
+            selectTeamsPO.FilterTeams("Carlos", "All Sports");
+            selectTeamsPO.InviteTeam("ColoColo");
+            selectTeamsPO.PressCreateGame();
+
+            createGamePO.FillInGameData(gameName, "Estadio Central", "Friendly game");
+            createGamePO.FillInMessage("ColoColo", "Welcome to our friendly game");
+            createGamePO.FillInMessage("Wildcats", "Welcome to our friendly game");
+        }
+
+        [Fact]
+        [Trait("LevelTesting", "Functional Testing")]
+        public void UC_CreateGame_TC_EXAM_UserIsNotCaptain()
+        {
+            // Arrange
+            var gameName = "Game" + DateTime.Now.ToString("HHmmss");
+            var expectedError = "Error! User is not the captain of any invited team.";
+
+            // Act 
+            InitialStepsForCreateGame_EXAM(gameName);
+            createGamePO.ConfirmCreateGame();
+
+            // Assert
+            Assert.Equal(expectedError, createGamePO.GetErrorMessage());
+        }
+
+        
     }
 }

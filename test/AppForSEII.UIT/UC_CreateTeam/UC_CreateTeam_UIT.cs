@@ -182,5 +182,32 @@ namespace AppForSEII.UIT.UC_CreateTeam
             // Assert
             Assert.True(createTeam.CheckMessageIsShown("The invitation message for Kryzstof needs at least 3 characters."));
         }
+
+
+        // EXAM
+        [Fact]
+        [Trait("LevelTesting", "Functional Testing")]
+        public void UC_CreateTeam_TC_EXAM()
+        {            
+            // Arrange
+            var mensaje = "Hi, come and join my team!";
+
+            // Act
+            InitialStepsForCreateTeam();
+            listUsers.FilterUsers("All", "18", "40");
+            listUsers.AddUser("Kryzstof");
+            listUsers.AddUser("Troy");
+            listUsers.AddUser("Carlos");
+            listUsers.PressConfirm();
+
+            createTeam.FillTeamData("Wildcats", "10", "18", "40", "Padel", "Exam test team");
+            createTeam.SetInvitationMessage("Kryzstof", mensaje);
+            createTeam.SetInvitationMessage("Troy", mensaje);
+            createTeam.SetInvitationMessage("Carlos", mensaje);
+            createTeam.PressConfirm();
+
+            // Assert 
+            Assert.True(createTeam.CheckMessageIsShown("Name can not be repeated"));
+        }
     }
 }
