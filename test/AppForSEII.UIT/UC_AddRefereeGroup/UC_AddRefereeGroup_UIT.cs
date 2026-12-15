@@ -210,7 +210,7 @@ public class UC_AddRefereeGroup_UIT : UC_UIT
             new string[] { "Koldo", "García", "2", "Main", "Main referee of the game" },
         };
         // Act 1: repeated name (AF6)
-        InitialStepsForCreateRefereeGroup();
+        InitialStepsForCreateRefereeGroup();    
         createRefereeGroupPO.FillGroupData(gameId, repeatedName, "description", "rules");
         createRefereeGroupPO.FillRole("6", role, roleDescription);
         createRefereeGroupPO.PressConfirm();
@@ -266,5 +266,27 @@ public class UC_AddRefereeGroup_UIT : UC_UIT
         InitialStepsForDetailRefereeGroup(refereeGroupId);
         // Assert
         Assert.Equal(expectedError, detailRefereeGroupPO.GetErrorMessage());
+    }
+
+    [Fact]
+    [Trait("LevelTesting", "Functional Testing")]
+    public void SelectReferees_TC12()
+    {
+        // Arrange
+        var sport = "Padel";
+        var years = "";
+        // Act
+        InitialStepsForSelectReferees();
+        selectRefereesPO.FilterReferees(sport, years);
+        selectRefereesPO.AddReferee("6");
+        selectRefereesPO.PressNext();
+
+        createRefereeGroupPO.FillGroupData("3", "RefGroup1", "ejemplo", "reglas");
+        createRefereeGroupPO.FillRole("6", "Main", "Main Referee");
+        createRefereeGroupPO.PressConfirm(); 
+       
+
+        // Assert
+        Assert.Equal("A referee group with this name already exists", createRefereeGroupPO.GetErrorMessage());
     }
 }
